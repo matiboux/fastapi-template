@@ -1,0 +1,52 @@
+# -- Generic rules:
+
+# Environment files
+.env*.local*
+
+# Temporary files
+._*
+*.cache
+*.log*
+*.swp
+*~
+
+# System files
+.DS_Store
+Thumbs.db
+
+# -- Editor rules:
+
+# VS Code
+.vscode/**/*
+!.vscode/extensions.json
+
+# Jetbrains
+.idea/
+
+# Other
+*.njsproj
+*.ntvs*
+*.sln
+*.suo
+*.sw?
+
+# -- Application rules:
+
+# Python
+__pycache__/
+.ipynb_checkpoints/
+.pytest_cache/
+.ruff_cache/
+.Trash-0/
+.venv/
+iframe_figures/
+venv/
+.coverage
+cov.json
+
+# -- Service rules:
+
+# All services
+/*/data/*
+!/*/data/.gitkeep
+/*/**/.env*
