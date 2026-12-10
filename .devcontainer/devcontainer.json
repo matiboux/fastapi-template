@@ -1,0 +1,26 @@
+{
+  "name": "fastapi-template",
+  "image": "ghcr.io/matiboux/devbox-python-docker:3.14-uv",
+  "features": {
+    "ghcr.io/devcontainers/features/docker-in-docker:4": {
+      "moby": false
+    }
+  },
+  "workspaceMount": "type=bind,source=${localWorkspaceFolder},target=/workdir,consistency=cached",
+  "runArgs": ["--workdir", "/workdir"],
+  "workspaceFolder": "/workdir",
+  "overrideCommand": true,
+  "postCreateCommand": "git config --global --add safe.directory /workdir",
+  "shutdownAction": "stopContainer",
+  "forwardPorts": [8000],
+  "portsAttributes": {
+    "8000": { "label": "api" }
+  },
+  "customizations": {
+    "vscode": {
+      "extensions": [
+        "ms-python.python"
+      ]
+    }
+  }
+}
