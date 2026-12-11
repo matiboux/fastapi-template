@@ -72,9 +72,10 @@ SCORE="$(
 echo ''
 echo "Lint score: $SCORE %"
 
-# Set SCORE_THRESHOLD if not set
+# Set SCORE_THRESHOLD if not set (strict by default: any violation fails)
+# Lower it to tolerate some violations, e.g. SCORE_THRESHOLD=90
 if [ -z "$SCORE_THRESHOLD" ]; then
-	SCORE_THRESHOLD='50'
+	SCORE_THRESHOLD='100'
 fi
 
 # Fail if score is below threshold
@@ -95,4 +96,14 @@ fi
 
 echo '' >&2
 echo "Lint score is above threshold of $SCORE_THRESHOLD % (pass)" >&2
+
+# Formatting and type checks are always strict
+echo ''
+echo '== ruff format --check'
+ruff format --check .
+
+echo ''
+echo '== ty check'
+ty check
+
 exit 0
