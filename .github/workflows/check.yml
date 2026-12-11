@@ -1,0 +1,253 @@
+name: Check CI
+
+# GitHub variables:
+# - CI_DISABLE_CHECKS (disable all checks)
+# - CI_DISABLE_BUILD
+# - CI_DISABLE_TESTS (disable all tests)
+# - CI_DISABLE_TESTS_UNIT
+# - CI_DISABLE_LINT (disable all lint checks)
+# - CI_DISABLE_LINT_PYTHON
+# - CI_DISABLE_LINT_DOCKER
+# - CI_DISABLE_SECURITY (disable all security checks)
+# - CI_DISABLE_SECURITY_AUDIT
+# - CI_DISABLE_SECURITY_SECRETS
+
+# GitHub secrets: N/A
+
+on:
+
+  # Run on pull requests to primary branches
+  pull_request:
+    branches:
+      # Production
+      - main
+      # Staging
+      - staging
+      # Development
+      - dev
+    paths:
+      # CI/CD files
+      - '.github/workflows/check.yml'
+      - 'docker-compose*.yml'
+      - 'scripts/**'
+      - '.gitleaks-baseline.json'
+      - '.env'
+      # Application files
+      - 'api/**'
+
+  # Run on manual triggers
+  workflow_dispatch:
+
+# Set default GITHUB_TOKEN permissions for the workflow
+permissions:
+  contents: read
+
+# Set workflow concurrency rules
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event_name }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+
+  # Build job
+  build:
+    name: Build
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+
+    # Only run if:
+    # - Checks are not disabled
+    # - Build is not disabled
+    if: |
+      vars.CI_DISABLE_CHECKS != 'true' &&
+      vars.CI_DISABLE_BUILD != 'true'
+
+    steps:
+
+      # Initialization steps
+
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      # Execution steps
+
+      - name: Build for production
+        run: |
+          # docker compose build
+          echo '::group::Build details'
+          docker compose \
+            -f ./docker-compose.yml \
+            --env-file .env \
+            build
+          echo '::endgroup::'
+
+  # Test Unit job
+  test-unit:
+    name: Test Unit
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    # Only run if:
+    # - Checks are not disabled
+    # - Tests are not disabled
+    # - Unit tests are not disabled
+    if: |
+      vars.CI_DISABLE_CHECKS != 'true' &&
+      vars.CI_DISABLE_TESTS != 'true' &&
+      vars.CI_DISABLE_TESTS_UNIT != 'true'
+
+    steps:
+
+      # Initialization steps
+
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      # Execution steps
+
+      - name: Run unit tests
+        env:
+          CI: 'true'
+        run: |
+          # docker compose run
+          export DOCKER_UID="$(id -u)"
+          docker compose \
+            -f ./docker-compose.test-unit.yml \
+            --env-file .env \
+            run --rm --build api
+
+  # Lint Python job
+  lint-python:
+    name: Lint Python
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    # Only run if:
+    # - Checks are not disabled
+    # - Lint checks are not disabled
+    # - Python lint is not disabled
+    if: |
+      vars.CI_DISABLE_CHECKS != 'true' &&
+      vars.CI_DISABLE_LINT != 'true' &&
+      vars.CI_DISABLE_LINT_PYTHON != 'true'
+
+    steps:
+
+      # Initialization steps
+
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      # Execution steps
+
+      - name: Lint Python project
+        run: |
+          # docker compose run
+          export DOCKER_UID="$(id -u)"
+          docker compose \
+            -f ./docker-compose.lint.yml \
+            --env-file .env \
+            run --rm --build api
+
+  # Lint Docker job
+  lint-docker:
+    name: Lint Docker
+    runs-on: ubuntu-slim
+    timeout-minutes: 10
+
+    # Only run if:
+    # - Checks are not disabled
+    # - Lint checks are not disabled
+    # - Docker lint is not disabled
+    if: |
+      vars.CI_DISABLE_CHECKS != 'true' &&
+      vars.CI_DISABLE_LINT != 'true' &&
+      vars.CI_DISABLE_LINT_DOCKER != 'true'
+
+    steps:
+
+      # Initialization steps
+
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      # Dependency steps
+
+      - name: Install hadolint
+        env:
+          HADOLINT_VERSION: v2.15.1
+        run: |
+          # Install hadolint binary
+          mkdir -p "${HOME}/.local/bin"
+          curl -fsSL -o "${HOME}/.local/bin/hadolint" \
+            "https://github.com/hadolint/hadolint/releases/download/${HADOLINT_VERSION}/hadolint-linux-x86_64"
+          chmod +x "${HOME}/.local/bin/hadolint"
+          echo "${HOME}/.local/bin" >> "${GITHUB_PATH}"
+          hadolint --version
+
+      # Execution steps
+
+      - name: Lint Dockerfiles
+        run: sh scripts/check_docker_lint.sh
+
+  # Audit job
+  audit:
+    name: Audit
+    runs-on: ubuntu-slim
+    timeout-minutes: 10
+
+    # Only run if:
+    # - Checks are not disabled
+    # - Security checks are not disabled
+    # - Dependencies audit is not disabled
+    if: |
+      vars.CI_DISABLE_CHECKS != 'true' &&
+      vars.CI_DISABLE_SECURITY != 'true' &&
+      vars.CI_DISABLE_SECURITY_AUDIT != 'true'
+
+    steps:
+
+      # Initialization steps
+
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      # Dependency steps
+
+      - name: Setup uv
+        uses: astral-sh/setup-uv@v7
+
+      # Execution steps
+
+      - name: Audit Python dependencies
+        run: sh scripts/check_python_audit.sh
+
+  # Secrets scan job
+  secrets:
+    name: Secrets Scan
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    # Only run if:
+    # - Checks are not disabled
+    # - Security checks are not disabled
+    # - Secrets scan is not disabled
+    if: |
+      vars.CI_DISABLE_CHECKS != 'true' &&
+      vars.CI_DISABLE_SECURITY != 'true' &&
+      vars.CI_DISABLE_SECURITY_SECRETS != 'true'
+
+    steps:
+
+      # Initialization steps
+
+      - name: Checkout
+        uses: actions/checkout@v7
+        with:
+          # Full history is needed to scan past commits
+          fetch-depth: 0
+
+      # Execution steps
+
+      - name: Scan git history for secrets
+        run: sh scripts/check_secrets_scan.sh
