@@ -7,6 +7,11 @@ Learn more about the FastAPI framework on [fastapi.tiangolo.com](https://fastapi
 The application lives in [api/](api/).
 
 
+## Using this template
+
+Rename the project with `sh scripts/init_template.sh <project-name> ["description"]`, then follow the manual steps it prints. Optionally install the hooks with `pre-commit install`.
+
+
 ## Getting started
 
 ### Development
@@ -43,7 +48,8 @@ The API will be available at [http://localhost:8000](http://localhost:8000).
 
 ```sh
 make test-unit    # Run unit tests (Docker)
-make lint         # Lint Python code with Ruff (Docker)
+make format       # Format Python code with Ruff
+make lint         # Lint Python code with Ruff and ty (Docker)
 make lint-docker  # Lint Dockerfiles with hadolint
 make audit        # Audit Python dependencies
 make secrets      # Scan git history for secrets
