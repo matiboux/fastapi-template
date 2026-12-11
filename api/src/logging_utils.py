@@ -16,6 +16,7 @@ trace_id_var: ContextVar[str | None] = ContextVar("trace_id", default=None)
 
 
 def new_trace_id() -> str:
+    """Generate a new random trace id."""
     return uuid.uuid4().hex
 
 
@@ -29,6 +30,7 @@ class TraceMiddleware:
         self.app = app
 
     async def __call__(self, scope, receive, send):
+        """Handle an ASGI call, tracing HTTP requests."""
         if scope["type"] != "http":
             await self.app(scope, receive, send)
             return
@@ -56,7 +58,10 @@ _STANDARD_LOG_RECORD_FIELDS = set(logging.makeLogRecord({}).__dict__)
 
 
 class JsonFormatter(logging.Formatter):
+    """Format log records as one JSON object per line."""
+
     def format(self, record: logging.LogRecord) -> str:
+        """Render a log record as JSON."""
         payload = {
             "timestamp": self.formatTime(record, "%Y-%m-%dT%H:%M:%S%z"),
             "level": record.levelname,
@@ -75,6 +80,7 @@ class JsonFormatter(logging.Formatter):
 
 
 def configure_logging(level: str = "INFO") -> None:
+    """Send all logs to stdout as JSON lines, at the given level."""
     handler = logging.StreamHandler(sys.stdout)
     handler.setFormatter(JsonFormatter())
     root = logging.getLogger()

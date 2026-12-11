@@ -16,6 +16,7 @@ logger = logging.getLogger("app")
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
+    """Run startup and shutdown logic around the application lifetime."""
     start = time.monotonic()
     logger.info("Starting")
     # Initialize shared resources here (e.g. `app.state.client = ...`).

@@ -2,15 +2,11 @@
 
 import os
 
-
-def _bool(val: str) -> bool:
-    return val.strip().lower() in ("true", "1", "yes")
-
-
 # == ENVIRONMENT CONFIGURATION
 
 # -- Server
-HOST = os.environ.get("HOST") or "0.0.0.0"
+# Bind all interfaces by default: the app runs in a container.
+HOST = os.environ.get("HOST") or "0.0.0.0"  # noqa: S104
 PORT = int(os.environ.get("PORT") or "8000")
 
 # -- Application

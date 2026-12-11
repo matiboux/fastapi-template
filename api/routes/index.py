@@ -26,4 +26,5 @@ INDEX_HTML = """<!DOCTYPE html>
 
 @router.get("/", response_class=HTMLResponse, include_in_schema=False)
 async def index():
+    """Serve the hello world page."""
     return INDEX_HTML

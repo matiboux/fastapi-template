@@ -2,6 +2,8 @@ import json
 import logging
 import sys
 
+import pytest
+
 from src.logging_utils import JsonFormatter, configure_logging
 
 
@@ -11,8 +13,13 @@ def _format(record: logging.LogRecord) -> dict:
 
 def test_json_formatter_includes_standard_fields():
     record = logging.LogRecord(
-        name="app.access", level=logging.INFO, pathname=__file__, lineno=1,
-        msg="api_call", args=(), exc_info=None,
+        name="app.access",
+        level=logging.INFO,
+        pathname=__file__,
+        lineno=1,
+        msg="api_call",
+        args=(),
+        exc_info=None,
     )
 
     payload = _format(record)
@@ -26,14 +33,20 @@ def test_json_formatter_includes_standard_fields():
 def test_json_formatter_merges_extra_fields():
     logger = logging.getLogger("test_json_formatter_merges_extra_fields")
     record = logger.makeRecord(
-        logger.name, logging.INFO, __file__, 1, "api_call", (), None,
+        logger.name,
+        logging.INFO,
+        __file__,
+        1,
+        "api_call",
+        (),
+        None,
         extra={"request_id": "req-1", "duration_ms": 12.3, "usage": {"total_tokens": 5}},
     )
 
     payload = _format(record)
 
     assert payload["request_id"] == "req-1"
-    assert payload["duration_ms"] == 12.3
+    assert payload["duration_ms"] == pytest.approx(12.3)
     assert payload["usage"] == {"total_tokens": 5}
 
 
@@ -72,7 +85,13 @@ def test_json_formatter_includes_exception_info():
         raise ValueError("boom")
     except ValueError:
         record = logger.makeRecord(
-            logger.name, logging.ERROR, __file__, 1, "failed", (), sys.exc_info(),
+            logger.name,
+            logging.ERROR,
+            __file__,
+            1,
+            "failed",
+            (),
+            sys.exc_info(),
         )
 
     payload = _format(record)
