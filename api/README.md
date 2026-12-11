@@ -7,7 +7,7 @@ FastAPI service.
 ```
 .
 ├── app.py                # FastAPI app, lifespan hook & router registration
-├── routes/               # API routers (/health)
+├── routes/               # API routers (/ index page, /health)
 ├── src/
 │   ├── config.py         # Reads env vars, provides defaults
 │   └── logging_utils.py  # JSON logging & per-request trace id middleware

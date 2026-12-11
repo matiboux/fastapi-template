@@ -6,7 +6,7 @@ from contextlib import asynccontextmanager
 
 from fastapi import FastAPI
 
-from routes import health
+from routes import health, index
 from src.config import HOST, LOG_LEVEL, PORT
 from src.logging_utils import TraceMiddleware, configure_logging
 
@@ -30,6 +30,7 @@ async def lifespan(app: FastAPI):
 app = FastAPI(lifespan=lifespan)
 app.add_middleware(TraceMiddleware)
 
+app.include_router(index.router)
 app.include_router(health.router)
 
 
