@@ -38,6 +38,8 @@ uv sync
 uv run uvicorn app:app --reload
 uv run pytest
 uv run ruff check .
+uv run ruff format --check .
+uv run ty check
 ```
 
 Or with Docker, from the repository root (see the root [README](../README.md)).
