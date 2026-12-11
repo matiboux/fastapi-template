@@ -1,0 +1,38 @@
+# Services definition for building & deploying
+
+x-common:
+
+  api-environment: &api-environment
+    # Deployment
+    APP_ENV: ${APP_ENV:-prod}
+    LOG_LEVEL: ${LOG_LEVEL:-}
+    # Gunicorn (ASGI server)
+    GUNICORN_WORKERS: ${GUNICORN_WORKERS:-}
+    GUNICORN_TIMEOUT: ${GUNICORN_TIMEOUT:-}
+    # Application (api env vars)
+    # (Add env vars for your application here.)
+
+services:
+
+  api:
+    # Build
+    image: ${IMAGES_PREFIX:-app}-api:${IMAGES_TAG:-latest}
+    build:
+      context: .
+      dockerfile: ./Dockerfile
+      target: app_prod
+      args:
+        DOCKER_HUB_MIRROR: ${DOCKER_HUB_MIRROR:-docker.io}
+        GHCR_MIRROR: ${GHCR_MIRROR:-ghcr.io}
+        PORT: ${API_DOCKER_PORT:-8000}
+    # Deploy
+    environment:
+      <<: [ *api-environment ]
+    healthcheck:
+      test: ["CMD", "python3", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:${API_DOCKER_PORT:-8000}/health')"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 10s
+    ports: !override
+      - ${API_PORT:-8000}:${API_DOCKER_PORT:-8000}  # HTTP

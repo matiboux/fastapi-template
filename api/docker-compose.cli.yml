@@ -1,0 +1,23 @@
+# Services override for running CLI commands
+
+services:
+
+  api:
+    # Extends
+    extends:
+      file: ./docker-compose.yml
+      service: api
+    # Build override
+    image: ${IMAGES_PREFIX:-app}-api-cli:${IMAGES_TAG:-latest}
+    build:
+      target: app_cli
+      args:
+        UID: ${DOCKER_UID:-${UID:-1000}}
+    # Deploy override
+    restart: !reset null
+    user: ${DOCKER_UID:-${UID:-1000}}
+    environment: !reset null
+    volumes: !override
+      - .:/app
+    healthcheck: !reset null
+    ports: !reset null

@@ -1,0 +1,26 @@
+# Services override for running tests
+#
+# Usage:
+#   Run once:  docker compose -f docker-compose.yml -f docker-compose.test.yml run --rm api
+#   Watch:     TEST_BUILD_TARGET=test_watch docker compose -f docker-compose.yml -f docker-compose.test.yml run --rm api
+
+services:
+
+  api:
+    # Extends
+    extends:
+      file: ./docker-compose.yml
+      service: api
+    # Build override
+    image: ${IMAGES_PREFIX:-app}-api-test:${IMAGES_TAG:-latest}
+    build:
+      target: app_${TEST_BUILD_TARGET:-test}
+      args:
+        UID: ${DOCKER_UID:-${UID:-1000}}
+    # Deploy override
+    restart: !reset null
+    user: ${DOCKER_UID:-${UID:-1000}}
+    environment: !reset null
+    volumes: !reset null
+    healthcheck: !reset null
+    ports: !reset null
