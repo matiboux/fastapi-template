@@ -18,5 +18,4 @@ pytest-watch --runner pytest -- \
 	--asyncio-mode auto \
 	--testmon \
 	--cov \
-	--cov-report term-missing:skip-covered \
-	--cov-report json:"$COVERAGE_REPORT"
+	--cov-report term-missing:skip-covered
