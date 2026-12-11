@@ -16,16 +16,16 @@ logger = logging.getLogger("app")
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
-    """Run startup and shutdown logic around the application lifetime."""
-    start = time.monotonic()
-    logger.info("Starting")
-    # Initialize shared resources here (e.g. `app.state.client = ...`).
-    logger.info("Startup complete in %.1fs, accepting traffic", time.monotonic() - start)
-    try:
-        yield
-    finally:
-        logger.info("Shutting down")
-        # Release shared resources here.
+	"""Run startup and shutdown logic around the application lifetime."""
+	start = time.monotonic()
+	logger.info("Starting")
+	# Initialize shared resources here (e.g. `app.state.client = ...`).
+	logger.info("Startup complete in %.1fs, accepting traffic", time.monotonic() - start)
+	try:
+		yield
+	finally:
+		logger.info("Shutting down")
+		# Release shared resources here.
 
 
 app = FastAPI(lifespan=lifespan)
@@ -36,6 +36,6 @@ app.include_router(health.router)
 
 
 if __name__ == "__main__":
-    import uvicorn
+	import uvicorn
 
-    uvicorn.run(app, host=HOST, port=PORT, log_config=None)
+	uvicorn.run(app, host=HOST, port=PORT, log_config=None)

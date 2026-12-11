@@ -8,6 +8,6 @@ import app as app_module
 
 @pytest.fixture
 def client():
-    """TestClient running the application lifespan."""
-    with TestClient(app_module.app) as c:
-        yield c
+	"""TestClient running the application lifespan."""
+	with TestClient(app_module.app) as c:
+		yield c
