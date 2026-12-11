@@ -4,12 +4,14 @@ Template project for a FastAPI web application.
 
 Learn more about the FastAPI framework on [fastapi.tiangolo.com](https://fastapi.tiangolo.com).
 
+The application lives in [api/](api/).
+
 
 ## Getting started
 
 ### Development
 
-Use this command to run the site locally for development:
+Use this command to run the API locally for development:
 
 ```sh
 docker compose watch
@@ -20,12 +22,12 @@ Using `watch`, you'll benefit from file changes watching for sync & rebuild.
 
 Use [DockerC](https://github.com/matiboux/dockerc) for shortened commands: `dockerc - @w`.
 
-The site will be available at [http://localhost:8080](http://localhost:8080).
+The API will be available at [http://localhost:8000](http://localhost:8000) (health check: `/health`, interactive docs: `/docs`).
 
 
 ### Production
 
-Use this command to run the site locally for production:
+Use this command to run the API locally for production:
 
 ```sh
 docker compose -f docker-compose.yml -f docker-compose.prod.yml up -d
@@ -34,7 +36,21 @@ docker compose -f docker-compose.yml -f docker-compose.prod.yml up -d
 
 Use [DockerC](https://github.com/matiboux/dockerc) for shortened commands: `dockerc prod`.
 
-The site will be available at [http://localhost:8080](http://localhost:8080).
+The API will be available at [http://localhost:8000](http://localhost:8000).
+
+
+### Tests & checks
+
+```sh
+make test-unit    # Run unit tests (Docker)
+make lint         # Lint Python code with Ruff (Docker)
+make lint-docker  # Lint Dockerfiles with hadolint
+make audit        # Audit Python dependencies
+make secrets      # Scan git history for secrets
+make ci           # Run everything
+```
+
+Run `make help` for the full list.
 
 
 ## License
