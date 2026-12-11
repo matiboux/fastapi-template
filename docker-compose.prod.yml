@@ -1,0 +1,11 @@
+# Services definition override for production
+
+services:
+
+  api:
+    # Extend
+    extends:
+      file: ./docker-compose.yml
+      service: api
+    # Deploy override
+    restart: unless-stopped

@@ -1,0 +1,16 @@
+# Services definition for building & deploying
+
+name: fastapi-template
+
+services:
+
+  api:
+    # Extend
+    extends:
+      file: ./api/docker-compose.yml
+      service: api
+    # Build override
+    image: ${IMAGES_PREFIX:-app}:${IMAGES_TAG:-latest}
+    # Deploy override
+    ports: !override
+      - ${API_PORT:-8000}:${API_DOCKER_PORT:-8000}  # HTTP

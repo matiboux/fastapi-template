@@ -1,0 +1,17 @@
+# Services overrides for testing
+#
+# Usage:
+#   Run once:  docker compose -f docker-compose.test-unit.yml run --rm api
+#   Watch:     TEST_BUILD_TARGET=test_watch docker compose -f docker-compose.test-unit.yml run --rm api
+
+name: fastapi-template-test-unit
+
+services:
+
+  api:
+    # Extend
+    extends:
+      file: ./api/docker-compose.test.yml
+      service: api
+    # Build override
+    image: ${IMAGES_PREFIX:-app}-test-unit:${IMAGES_TAG:-latest}

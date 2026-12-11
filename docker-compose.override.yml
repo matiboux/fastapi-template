@@ -1,0 +1,36 @@
+# Services definition override for development
+
+services:
+
+  api:
+    # Extend
+    extends:
+      file: ./docker-compose.yml
+      service: api
+    # Build override
+    image: ${IMAGES_PREFIX:-app}-dev:${IMAGES_TAG:-latest}
+    build:
+      target: app_dev
+      args:
+        UID: ${DOCKER_UID:-${UID:-1000}}
+    # Deploy override
+    environment:
+      APP_ENV: ${APP_ENV:-dev}
+    user: ${DOCKER_UID:-${UID:-1000}}
+    develop:
+      watch:
+        # Docker image
+        - action: rebuild
+          path: ./api/Dockerfile
+        # Application build files
+        - action: rebuild
+          path: ./api/pyproject.toml
+        - action: rebuild
+          path: ./api/uv.lock
+        # Application source code
+        - action: sync
+          path: ./api
+          target: /app
+          ignore:
+            - .venv/
+            - tests/
