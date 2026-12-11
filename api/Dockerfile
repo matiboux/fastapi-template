@@ -18,7 +18,7 @@ ARG UID=1001
 
 FROM ${DOCKER_HUB_MIRROR}/alpine:3.24 AS alpine_upstream
 FROM ${GHCR_MIRROR}/astral-sh/uv:0.13 AS python_uv_upstream
-FROM ${DOCKER_HUB_MIRROR}/python:3.11-slim AS python_upstream
+FROM ${DOCKER_HUB_MIRROR}/python:3.12-slim AS python_upstream
 
 
 # --
