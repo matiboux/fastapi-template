@@ -116,7 +116,7 @@ FROM deps_base AS deps_lint
 RUN --mount=type=cache,id=uv,target=/tmp/uv-cache \
 	export UV_CACHE_DIR=/tmp/uv-cache && \
 	export UV_LINK_MODE=copy && \
-	uv sync --frozen --only-group lint
+	uv sync --frozen --no-dev --group lint
 
 
 # --
@@ -241,23 +241,9 @@ CMD [ "app-lint-command" ]
 
 
 # --
-# Python jq base stage
-
-FROM python_base AS python_jq_base
-
-# Install jq (used to read the Pytest coverage report)
-# (hadolint: Ignore non-pinned apt package version)
-# hadolint ignore=DL3008
-RUN --mount=type=cache,sharing=locked,id=apt-cache,target=/var/cache/apt \
-	--mount=type=cache,sharing=locked,id=apt-lib,target=/var/lib/apt \
-	apt-get update && \
-	apt-get install -y --no-install-recommends jq
-
-
-# --
 # Test base stage
 
-FROM python_jq_base AS app_test_base
+FROM python_base AS app_test_base
 
 # Build arguments
 ARG UID
@@ -366,4 +352,4 @@ ARG PORT=8000
 ENV PORT=${PORT}
 EXPOSE ${PORT}
 
-CMD [ "sh", "-c", "gunicorn --bind \"0.0.0.0:${PORT}\" -k uvicorn.workers.UvicornWorker --workers ${GUNICORN_WORKERS:-1} --timeout ${GUNICORN_TIMEOUT:-300} app:app" ]
+CMD [ "sh", "-c", "gunicorn --bind \"0.0.0.0:${PORT}\" -k uvicorn_worker.UvicornWorker --workers ${GUNICORN_WORKERS:-1} --timeout ${GUNICORN_TIMEOUT:-300} app:app" ]
