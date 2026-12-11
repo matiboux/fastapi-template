@@ -1,10 +1,13 @@
-.PHONY: help install update lint lint-docker test-unit audit secrets ci
+DOCKER_COMPOSE ?= docker compose
+
+.PHONY: help install update format lint lint-docker test-unit audit secrets ci
 
 help:
 	@printf '%s\n' \
-		'install	 Install dependencies' \
+		'install     Install dependencies' \
 		'update      Update dependencies' \
-		'lint        Lint source code' \
+		'format      Format source code with Ruff' \
+		'lint        Lint source code (Ruff, ty)' \
 		'lint-docker Lint Dockerfiles' \
 		'test-unit   Run unit tests' \
 		'audit       Audit Python dependencies' \
@@ -16,6 +19,9 @@ install:
 
 update:
 	@cd api && uv lock --upgrade && uv sync
+
+format:
+	@cd api && uv run ruff format .
 
 lint:
 	@docker compose -f docker-compose.lint.yml run --rm --build api
